@@ -27,6 +27,7 @@ namespace SectorLab.Presentation
         [SerializeField] private Text pauseLabel;
         private readonly int[] unitKeys = { int.MinValue, int.MinValue, int.MinValue };
         private int selectedHp = -1;
+        private string shownOrderFeedback;
         private bool running;
         private TeamPerspective perspective = new TeamPerspective(Team.Player);
         private readonly CompositeDisposable subscriptions = new CompositeDisposable();
@@ -241,11 +242,15 @@ namespace SectorLab.Presentation
             }
             Unit selected = commander.Selected;
             int currentHp = selected != null ? selected.Health.Current : -1;
-            if (shownSelection != selected || selectedHp != currentHp || selection.text.Length == 0)
+            string feedback = commander.OrderFeedback;
+            if (shownSelection != selected || selectedHp != currentHp || shownOrderFeedback != feedback || selection.text.Length == 0)
             {
                 shownSelection = selected;
                 selectedHp = currentHp;
+                shownOrderFeedback = feedback;
                 selection.text = selected == null ? "Выберите бойца на поле или снизу. Тап по узлу — занять, по врагу — атаковать."
+                    : feedback != null
+                    ? $"{selected.Stats.role} · {currentHp}/{selected.Health.Max} HP\n{feedback}"
                     : $"{selected.Stats.role} · {RoleAdvice(selected.Stats.role)}\n{currentHp}/{selected.Health.Max} HP · удар {selected.Stats.damage} / {selected.Stats.attackCooldown:0.#} с · дальность {selected.Stats.attackRange:0.#} · скорость {selected.Stats.speed:0.#}";
             }
         }
