@@ -7,7 +7,7 @@ namespace SectorLab.Battle
     public interface ICommandSink
     {
         int RelayIndexOf(RelayPoint relay);
-        // True when the order was accepted (or, remotely, sent); destination is for the marker.
-        bool Submit(in UnitCommand command, out Vector3 destination);
+        // Queued is a transport result. Only the authority can return Accepted.
+        CommandResult Submit(in UnitCommand command, out Vector3 destination);
     }
 }

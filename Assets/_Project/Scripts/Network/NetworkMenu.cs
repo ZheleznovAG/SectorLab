@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace SectorLab.Network
 {
-    // "Сеть" in the HUD header: host a game, join one by IP on the same Wi-Fi, or go back to the AI.
+    // Match menu: choose an offline composition or connect over LAN.
     // Built at runtime from the header's own buttons, so it matches the HUD without scene edits.
     [RequireComponent(typeof(RectTransform))]
     public sealed class NetworkMenu : MonoBehaviour
@@ -30,7 +30,7 @@ namespace SectorLab.Network
             var top = (RectTransform)transform.Find("TopBar");
             var pause = (RectTransform)top.Find("Pause");
             pause.anchorMax = new Vector2(0.885f, pause.anchorMax.y);
-            toggle = Clone(pause, top, "Network", "Сеть");
+            toggle = Clone(pause, top, "Network", "Режим");
             var rect = (RectTransform)toggle.transform;
             rect.anchorMin = new Vector2(0.895f, pause.anchorMin.y);
             rect.anchorMax = new Vector2(0.99f, pause.anchorMax.y);
@@ -72,7 +72,7 @@ namespace SectorLab.Network
             panel.GetComponent<Image>().color = new Color(0.07f, 0.09f, 0.13f, 0.97f);
             Font font = template.GetComponentInChildren<Text>().font;
 
-            Label(rect, font, "Игра по сети", 0.86f, 0.98f, 34);
+            Label(rect, font, "Режим матча", 0.86f, 0.98f, 34);
             status = Label(rect, font, "", 0.70f, 0.85f, 22);
             HostButton = Row(template, rect, "Host", "Создать игру (вы — синие)", 0.56f, 0.68f);
             HostButton.onClick.AddListener(HostGame);
@@ -80,7 +80,13 @@ namespace SectorLab.Network
             address.text = PlayerPrefs.GetString(AddressPreference, "192.168.");
             JoinButton = Row(template, rect, "Join", "Подключиться (вы — красные)", 0.28f, 0.40f);
             JoinButton.onClick.AddListener(JoinGame);
-            OfflineButton = Row(template, rect, "Offline", "Играть с ИИ", 0.14f, 0.26f);
+            OfflineButton = Row(template, rect, "Offline", "С ИИ · 3×3", 0.14f, 0.26f);
+            var offlineRect = (RectTransform)OfflineButton.transform;
+            offlineRect.anchorMax = new Vector2(0.49f, offlineRect.anchorMax.y);
+            Button duel = Row(template, rect, "Duel", "С ИИ · 1×1", 0.14f, 0.26f);
+            var duelRect = (RectTransform)duel.transform;
+            duelRect.anchorMin = new Vector2(0.51f, duelRect.anchorMin.y);
+            duel.onClick.AddListener(() => Relaunch(NetworkLaunch.Duel));
             OfflineButton.onClick.AddListener(PlayOffline);
             Row(template, rect, "Close", "Закрыть", 0.02f, 0.12f).onClick.AddListener(() => SetOpen(false));
             panel.transform.SetAsLastSibling();
@@ -147,11 +153,12 @@ namespace SectorLab.Network
         {
             string role = NetworkLaunch.Role == SessionRole.Host ? "хост"
                 : NetworkLaunch.Role == SessionRole.Client ? "клиент" : "";
-            toggleLabel.text = role.Length == 0 ? "Сеть" : "Сеть: " + role;
+            toggleLabel.text = role.Length == 0 ? "Режим" : "Сеть: " + role;
             if (status == null) return;
             status.text = NetworkLaunch.Role == SessionRole.Host ? "Вы хост. Соперник вводит IP: " + NetworkLauncher.LocalAddressesText()
                 : NetworkLaunch.Role == SessionRole.Client ? "Вы подключены как красные."
-                : "Сейчас: игра с ИИ. Оба телефона — в одной Wi-Fi сети.";
+                : NetworkLaunch.IsDuel ? "Сейчас: дуэль 1×1 с ИИ."
+                : "Сейчас: бой 3×3 с ИИ.";
         }
 
         private void HostGame() => Relaunch(() => NetworkLauncher.StartHost());

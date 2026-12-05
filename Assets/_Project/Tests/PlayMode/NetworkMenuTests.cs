@@ -95,6 +95,44 @@ namespace SectorLab.Tests
         }
 
         [UnityTest]
+        public IEnumerator DuelMenuLoadsTwoScoutsAndRestartPreservesTheComposition()
+        {
+            yield return LoadMain();
+            var menu = Object.FindAnyObjectByType<NetworkMenu>();
+            menu.SetOpen(true);
+            menu.transform.Find("NetworkMenu/Duel").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+
+            yield return WaitForReload(menu);
+            menu = Object.FindAnyObjectByType<NetworkMenu>();
+            Assert.That(NetworkLaunch.Role, Is.EqualTo(SessionRole.Offline));
+            Assert.That(NetworkLaunch.IsDuel, Is.True);
+            AssertDuelSlots();
+
+            var battle = Object.FindAnyObjectByType<SectorLab.Battle.BattleController>();
+            battle.Restart();
+            yield return WaitForReload(menu);
+            AssertDuelSlots();
+
+            menu = Object.FindAnyObjectByType<NetworkMenu>();
+            menu.SetOpen(true);
+            menu.OfflineButton.onClick.Invoke();
+            yield return WaitForReload(menu);
+            Assert.That(NetworkLaunch.IsDuel, Is.False);
+            Assert.That(Object.FindAnyObjectByType<SectorLab.Units.UnitLifecycle>().Slots.Count, Is.EqualTo(6));
+        }
+
+        private static void AssertDuelSlots()
+        {
+            var slots = Object.FindAnyObjectByType<SectorLab.Units.UnitLifecycle>().Slots;
+            Assert.That(slots.Count, Is.EqualTo(2));
+            Assert.That(slots[0].Unit.Stats.role, Is.EqualTo(SectorLab.Units.UnitRole.Scout));
+            Assert.That(slots[1].Unit.Stats.role, Is.EqualTo(SectorLab.Units.UnitRole.Scout));
+            Assert.That(slots[0].Unit.Team, Is.Not.EqualTo(slots[1].Unit.Team));
+            Assert.That(slots[0].Unit.Id, Is.EqualTo(0));
+            Assert.That(slots[1].Unit.Id, Is.EqualTo(1));
+        }
+
+        [UnityTest]
         public IEnumerator HostAndOfflineButtonsRestartMainInThatRole()
         {
             yield return LoadMain();

@@ -69,7 +69,9 @@ namespace SectorLab.Presentation
         private void Render()
         {
             title.text = $"{step + 1}/3  •  {Titles[step]}";
-            body.text = Bodies[step];
+            body.text = step == 2 && SectorLab.Network.NetworkLaunch.IsDuel
+                ? "Scout быстро перемещается. Выберите, где захватывать узлы и когда отойти на ремонт. После гибели Scout вернётся через 10 игровых секунд."
+                : Bodies[step];
             nextLabel.text = step == Titles.Length - 1 ? "Играть" : "Дальше";
         }
         public void Dismiss()

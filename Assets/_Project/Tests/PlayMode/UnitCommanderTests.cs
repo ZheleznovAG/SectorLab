@@ -284,6 +284,7 @@ namespace SectorLab.Tests
             commander.HandleTap(ScreenPoint(new Vector3(-2f, 0f, -2f)));
 
             Assert.That(unit.Movement.IsMoving, Is.False);
+            Assert.That(commander.OrderFeedback, Is.EqualTo("Нет пути к цели."));
             Assert.That(marker.gameObject.activeSelf, Is.False);
             Assert.That(unit.Attack.Target, Is.SameAs(enemy), "A rejected move order must preserve the previous attack order");
         }
@@ -304,6 +305,7 @@ namespace SectorLab.Tests
             commander.HandleTap(ScreenPoint(new Vector3(-2f, 0f, -2f)));
 
             Assert.That(unit.Movement.IsMoving, Is.True);
+            Assert.That(commander.OrderFeedback, Is.EqualTo("Двигаться к отметке"));
             Assert.That(unit.Movement.Destination.x, Is.EqualTo(-2f).Within(0.05f));
             Assert.That(unit.Movement.Destination.z, Is.EqualTo(-2f).Within(0.05f));
             Assert.That(marker.gameObject.activeSelf, Is.True);

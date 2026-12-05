@@ -24,15 +24,16 @@ namespace SectorLab.Network
             return -1;
         }
 
-        public bool Submit(in UnitCommand command, out Vector3 destination)
+        public CommandResult Submit(in UnitCommand command, out Vector3 destination)
         {
             destination = command.Point;
             if (command.Kind == UnitCommandKind.MoveToRelay)
             {
-                if (command.RelayIndex < 0 || command.RelayIndex >= relays.Count) return false;
+                if (command.RelayIndex < 0 || command.RelayIndex >= relays.Count || relays[command.RelayIndex] == null)
+                    return CommandResult.InvalidTarget;
                 destination = relays[command.RelayIndex].transform.position;
             }
-            return session.Send(command) == SendResult.Queued;
+            return session.Send(command) == SendResult.Queued ? CommandResult.Queued : CommandResult.NotSent;
         }
     }
 }
