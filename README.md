@@ -23,8 +23,8 @@ APK для Android 8.0+ (arm64) — на странице [Releases](https://git
 поэтому Android попросит разрешить установку из неизвестного источника. Что нового — [CHANGELOG](CHANGELOG.md).
 
 Локально собран кандидат **1.3.1** (code 5): `Builds/Android/SectorLab-v1.3.1.apk`.
-[Сборка и сверка Android-бандлов](docs/evidence/android-build-v1.3.1.json) подтверждены;
-запуск этой версии на физическом телефоне ещё не проверен. APK не входит в исходники Git.
+[Сборка и сверка Android-бандлов](docs/evidence/android-build-v1.3.1.json) подтверждены.
+Кандидат прошёл [10-минутный прогон на физическом телефоне](docs/evidence/v1.3.1-phone.json). APK не входит в исходники Git.
 [Приёмка сети двумя Windows-процессами](docs/evidence/network-v1.3.1.json) — 16/16 PASS.
 Старый локальный APK 1.2.0 неполон: каталог без бандлов, см. [результаты ревью](docs/review/REMEDIATION_2026-10-27.md).
 
@@ -121,7 +121,8 @@ Python 3.9/3.14 на Windows/Linux, гигиена и Gitleaks. Unity-тесты
 GameCI сохранён как необязательный ручной workflow; автоматически на push/PR он не запускается.
 Порядок проверок и ограничения автоматизации — [docs/CI_READINESS.md](docs/CI_READINESS.md).
 
-Актуальное состояние, что подтверждено и что дальше — **[docs/STATUS.md](docs/STATUS.md)**.
+Подтверждённые результаты собраны в [сводке проекта](docs/STATUS.md).
+В [плане дальнейшей разработки](docs/ROADMAP.md) — проба игры за одного Scout и условия выбора следующей механики.
 Для агентов — [AGENTS.md](AGENTS.md).
 
 ## Границы
