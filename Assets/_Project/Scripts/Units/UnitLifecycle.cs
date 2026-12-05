@@ -44,12 +44,12 @@ namespace SectorLab.Units
         public void Initialize(BattleController controller, UnitFactory unitFactory, UnitRoster roster)
         {
             if (initialized) throw new InvalidOperationException("Unit lifecycle cannot be injected twice.");
-            roster.Validate();
+            UnitSpawnSlot[] composition = roster.SelectSlots(SectorLab.Network.NetworkLaunch.IsDuel);
             battle = controller;
             battle.BindLifecycle(this);
             factory = unitFactory;
-            slots = new UnitSlotState[roster.slots.Length];
-            for (int i = 0; i < slots.Length; i++) slots[i] = new UnitSlotState(roster.slots[i]);
+            slots = new UnitSlotState[composition.Length];
+            for (int i = 0; i < slots.Length; i++) slots[i] = new UnitSlotState(composition[i]);
             initialized = true;
             if (isActiveAndEnabled) Subscribe();
         }

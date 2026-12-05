@@ -21,6 +21,16 @@ namespace SectorLab.Units
     {
         public UnitSpawnSlot[] slots = Array.Empty<UnitSpawnSlot>();
 
+        public UnitSpawnSlot[] SelectSlots(bool duel)
+        {
+            Validate();
+            if (!duel) return slots;
+            UnitSpawnSlot[] selected = Array.FindAll(slots, slot => slot.role == UnitRole.Scout);
+            if (selected.Length != 2)
+                throw new InvalidOperationException("The duel needs one Scout on each team.");
+            return selected;
+        }
+
         public void Validate()
         {
             if (slots == null || slots.Length != 6) throw new InvalidOperationException("A match requires six unit slots.");

@@ -224,6 +224,12 @@ namespace SectorLab.Presentation
             {
                 relayButtons[i].interactable = isRunning && selected != null;
                 bool known = battle.Model.TryGetRole(perspective.Local, (UnitRole)i, out UnitView view);
+                if (lifecycle.IsReady)
+                {
+                    if (unitButtons[i].gameObject.activeSelf != known)
+                        unitButtons[i].gameObject.SetActive(known);
+                    if (!known) continue;
+                }
                 bool alive = known && view.Alive;
                 int hp = alive ? view.Health : -1;
                 int respawn = known && view.Life == UnitLife.Respawning ? (int)Math.Ceiling(view.RespawnSeconds - MatchRules.Epsilon) : -1;
