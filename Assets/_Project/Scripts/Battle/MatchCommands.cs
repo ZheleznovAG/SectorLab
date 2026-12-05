@@ -34,11 +34,11 @@ namespace SectorLab.Battle
             return -1;
         }
 
-        public bool Submit(in UnitCommand command, out Vector3 destination)
+        public CommandResult Submit(in UnitCommand command, out Vector3 destination)
         {
-            bool accepted = Execute(command) == CommandResult.Accepted;
-            destination = LastDestination;
-            return accepted;
+            CommandResult result = Execute(command);
+            destination = result == CommandResult.Accepted ? LastDestination : default;
+            return result;
         }
 
         public CommandResult Execute(in UnitCommand command)

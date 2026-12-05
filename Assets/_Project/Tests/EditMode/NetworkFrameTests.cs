@@ -110,19 +110,19 @@ namespace SectorLab.Tests
             using var client = new ClientSession(model, receiver, Team.Player, 123);
             var sink = new ClientCommandSink(client, Array.Empty<RelayPoint>());
             var order = UnitCommand.MoveToPoint(Team.Player, 0, UnityEngine.Vector3.zero);
-            Assert.That(sink.Submit(order, out _), Is.False, "No frame yet.");
+            Assert.That(sink.Submit(order, out _), Is.EqualTo(CommandResult.NotSent), "No frame yet.");
             Begin(sender); receiver.Flush(); sender.Send(Packet(host)); sender.Flush();
             receiver.Capacity = 0;
             Assert.That(client.Send(order), Is.EqualTo(SendResult.QueueFull));
-            Assert.That(sink.Submit(order, out _), Is.False);
+            Assert.That(sink.Submit(order, out _), Is.EqualTo(CommandResult.NotSent));
             receiver.Capacity = 1; receiver.IsConnected = false;
             Assert.That(client.Send(order), Is.EqualTo(SendResult.Disconnected));
-            Assert.That(sink.Submit(order, out _), Is.False);
+            Assert.That(sink.Submit(order, out _), Is.EqualTo(CommandResult.NotSent));
             receiver.IsConnected = true;
-            Assert.That(sink.Submit(order, out _), Is.False, "A lost connection invalidates the frame.");
+            Assert.That(sink.Submit(order, out _), Is.EqualTo(CommandResult.NotSent), "A lost connection invalidates the frame.");
             host.SnapshotSequence++;
             sender.Send(Packet(host)); sender.Flush();
-            Assert.That(sink.Submit(order, out _), Is.True);
+            Assert.That(sink.Submit(order, out _), Is.EqualTo(CommandResult.Queued));
             Assert.That(receiver.Pending, Is.EqualTo(1));
         }
 

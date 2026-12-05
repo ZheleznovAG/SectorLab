@@ -219,11 +219,10 @@ namespace SectorLab.Presentation
             // A network client does not own the clock; its local pause would also stop its orders.
             pauseButton.interactable = lifecycle.IsReady && (tutorial == null || !tutorial.IsShowing)
                 && SectorLab.Network.NetworkLaunch.Role != SectorLab.Network.SessionRole.Client;
+            Unit selected = commander.Selected;
             for (int i = 0; i < 3; i++)
             {
-                relayButtons[i].interactable = isRunning && commander.Selected != null;
-                UnitSlotState slot = PlayerSlot(i);
-                Unit unit = slot?.Unit;
+                relayButtons[i].interactable = isRunning && selected != null;
                 bool known = battle.Model.TryGetRole(perspective.Local, (UnitRole)i, out UnitView view);
                 bool alive = known && view.Alive;
                 int hp = alive ? view.Health : -1;
@@ -238,9 +237,9 @@ namespace SectorLab.Presentation
                         : view.Life == UnitLife.Respawning ? role + $"\nВозврат: {Math.Max(0, respawn)} с" : role + "\nОжидание";
                 }
                 unitButtons[i].interactable = isRunning && alive;
-                unitImages[i].color = alive && commander.Selected == unit ? Blue : Neutral;
+                bool isSelected = alive && selected != null && selected.Id == view.Id && selected.Generation == view.Generation;
+                unitImages[i].color = isSelected ? Blue : Neutral;
             }
-            Unit selected = commander.Selected;
             int currentHp = selected != null ? selected.Health.Current : -1;
             string feedback = commander.OrderFeedback;
             if (shownSelection != selected || selectedHp != currentHp || shownOrderFeedback != feedback || selection.text.Length == 0)

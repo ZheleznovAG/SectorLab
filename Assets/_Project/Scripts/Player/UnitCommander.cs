@@ -30,6 +30,7 @@ namespace SectorLab.Player
         public Unit Selected { get; private set; }
         private string orderFeedback;
         private float feedbackUntil;
+        private float queuedDestinationUntil;
         public string OrderFeedback => Time.unscaledTime < feedbackUntil ? orderFeedback : null;
 
         private void ShowFeedback(string message)
@@ -53,6 +54,7 @@ namespace SectorLab.Player
         {
             commands = sink;
             orderFeedback = null;
+            SetMarkerVisible(false);
         }
         // A network client plays the side the host assigns.
         public void SetLocalTeam(Team localTeam)
@@ -83,8 +85,9 @@ namespace SectorLab.Player
             ValidateSelection();
             ReadGestures();
 
-            // The marker only makes sense while the selected unit is still on its way.
-            if (Selected == null || !Selected.Movement.IsMoving)
+            // Client proxies do not run movement. Their marker shows the requested point briefly.
+            if (Selected == null || (queuedDestinationUntil > 0
+                ? Time.unscaledTime >= queuedDestinationUntil : !Selected.Movement.IsMoving))
                 SetMarkerVisible(false);
         }
 
@@ -327,31 +330,21 @@ namespace SectorLab.Player
 
         private bool Send(in UnitCommand command, string relayLabel = null)
         {
-            bool local = commands is MatchCommands;
-            CommandResult result = CommandResult.InvalidTarget;
             Vector3 destination = default;
-            bool accepted;
-            if (commands is MatchCommands authority)
-            {
-                result = authority.Execute(command);
-                accepted = result == CommandResult.Accepted;
-                destination = authority.LastDestination;
-            }
-            else
-            {
-                accepted = commands != null && commands.Submit(command, out destination);
-            }
-
-            if (!accepted)
+            CommandResult result = commands != null
+                ? commands.Submit(command, out destination)
+                : CommandResult.NotSent;
+            if (result != CommandResult.Accepted && result != CommandResult.Queued)
             {
                 if (command.Kind != UnitCommandKind.Attack) SetMarkerVisible(false);
-                ShowFeedback(local ? result switch
+                ShowFeedback(result switch
                 {
                     CommandResult.Unreachable => "Нет пути к цели.",
                     CommandResult.MatchNotRunning => "Матч сейчас приостановлен.",
                     CommandResult.UnitDead or CommandResult.UnknownUnit => "Боец недоступен.",
+                    CommandResult.NotSent => "Приказ не отправлен.",
                     _ => "Укажите доступную цель."
-                } : "Приказ не отправлен.");
+                });
                 return false;
             }
 
@@ -361,15 +354,17 @@ namespace SectorLab.Player
                 UnitCommandKind.MoveToRelay => string.IsNullOrEmpty(relayLabel) ? "Занять узел" : $"Занять узел {relayLabel}",
                 _ => "Двигаться к отметке"
             };
-            ShowFeedback(local ? action : $"Отправлено: {action}");
+            ShowFeedback(result == CommandResult.Queued ? $"Отправлено: {action}" : action);
             bool showMarker = command.Kind != UnitCommandKind.Attack;
             if (showMarker && destinationMarker != null) destinationMarker.position = destination;
+            queuedDestinationUntil = showMarker && result == CommandResult.Queued ? feedbackUntil : 0f;
             SetMarkerVisible(showMarker);
             return true;
         }
 
         private void SetMarkerVisible(bool visible)
         {
+            if (!visible) queuedDestinationUntil = 0f;
             if (destinationMarker != null && destinationMarker.gameObject.activeSelf != visible)
                 destinationMarker.gameObject.SetActive(visible);
         }

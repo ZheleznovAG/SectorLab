@@ -5,7 +5,7 @@ namespace SectorLab.Battle
 {
     public enum UnitCommandKind { MoveToPoint, MoveToRelay, Attack, HoldPosition, Stop }
 
-    public enum CommandResult { Accepted, MatchNotRunning, UnknownUnit, NotOwner, UnitDead, InvalidTarget, Unreachable }
+    public enum CommandResult { Accepted, MatchNotRunning, UnknownUnit, NotOwner, UnitDead, InvalidTarget, Unreachable, Queued, NotSent }
 
     // An order as plain data: ids and numbers only, so it can cross a network boundary unchanged.
     // Issuer is the team that sent it; the executing side checks it against the unit's team.
